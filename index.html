@@ -16,7 +16,7 @@
 html,body{background:#000}
 body{font-family:'IBM Plex Mono',monospace;color:var(--pelicula);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{position:relative;width:1440px;height:810px;overflow:hidden;background:var(--preto) url(assets/bg.jpg) center/cover no-repeat;page-break-after:always;break-after:page;margin:0 auto}
-@media screen{body{padding:24px 0}.page{margin:0 auto 24px;zoom:var(--s,1);border-radius:6px}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}@media screen{body{padding:24px 0}.pw{margin:0 auto 24px;width:calc(1440px * var(--s,0));height:calc(810px * var(--s,0));overflow:hidden;border-radius:6px}.pw>.page{margin:0!important;transform:scale(var(--s,0));transform-origin:0 0}}
 .a{position:absolute}
 .d{font-family:'Anton',sans-serif;text-transform:uppercase;line-height:.98;color:#ECE9E3;white-space:nowrap;letter-spacing:.012em}
 .d span+span{margin-top:.04em}
@@ -422,12 +422,13 @@ function fit(){
   document.querySelectorAll('[data-fit]').forEach(el=>{
     const W=+el.dataset.fit; el.style.fontSize='100px';
     const spans=[...el.querySelectorAll('span')];
-    const w=Math.max(...spans.map(s=>{const r=document.createRange();r.selectNodeContents(s);return r.getBoundingClientRect().width}));
+    const w=Math.max(...spans.map(s=>{const r=document.createRange();r.selectNodeContents(s);return r.getBoundingClientRect().width/(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s'))||1)}));
     el.style.fontSize=(100*W/w).toFixed(2)+'px';
     if(el.dataset.center){el.style.left='0';el.style.right='0';el.style.textAlign='center'}
   });
 }
 function scale(){const s=Math.min(1,(window.innerWidth-(window.innerWidth<800?16:48))/1440);document.documentElement.style.setProperty('--s',s)}
+document.querySelectorAll('.page').forEach(p=>{const w=document.createElement('div');w.className='pw';p.before(w);w.append(p)});scale();
 document.fonts.ready.then(()=>{fit();scale();document.body.dataset.ready='1'});
 window.addEventListener('resize',scale);
 </script>
